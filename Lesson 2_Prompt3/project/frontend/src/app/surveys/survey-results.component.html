@@ -1,0 +1,41 @@
+<main class="page" aria-labelledby="page-title">
+  <a class="back-link" routerLink="/">← До списку опитувань</a>
+
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+  }
+  @if (loading()) {
+    <p class="notice" role="status">Завантажуємо результати…</p>
+  } @else if (results(); as currentResults) {
+    <section class="results-card">
+      <p class="eyebrow">Результати опитування</p>
+      <h1 id="page-title">{{ currentResults.question }}</h1>
+      <p class="total">Усього голосів: {{ currentResults.totalVotes }}</p>
+
+      @if (currentResults.totalVotes === 0) {
+        <p>Поки що ніхто не проголосував.</p>
+      } @else {
+        <ol class="results-list">
+          @for (option of currentResults.options; track option.optionId) {
+            <li>
+              <div class="result-label">
+                <span>{{ option.text }}</span>
+                <span>{{ option.votesCount }} {{ voteLabel(option.votesCount) }} · {{ option.percentage }}%</span>
+              </div>
+              <div
+                class="bar-track"
+                role="meter"
+                [attr.aria-label]="option.text + ': ' + option.percentage + '%'"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="option.percentage">
+                <span class="bar" [style.width.%]="option.percentage"></span>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+      <a class="button secondary" routerLink="/">Назад до опитувань</a>
+    </section>
+  }
+</main>

@@ -1,0 +1,49 @@
+<main class="page" aria-labelledby="page-title">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Адміністрування</p>
+      <h1 id="page-title">Опитування</h1>
+    </div>
+    <a class="button primary" routerLink="/admin/polls/new">Створити опитування</a>
+  </header>
+
+  @if (error()) {
+    <div class="notice error" role="alert">
+      <p>{{ error() }}</p>
+      <button class="button secondary" type="button" (click)="loadPolls()">Спробувати ще раз</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="notice" role="status">Завантажуємо опитування…</p>
+  } @else if (polls().length === 0) {
+    @if (!error()) {
+      <section class="empty">
+        <h2>Опитувань поки немає</h2>
+        <p>Створіть перше опитування, щоб воно з’явилося у списку.</p>
+      </section>
+    }
+  } @else {
+    <ul class="poll-list" aria-label="Список опитувань">
+      @for (poll of polls(); track poll.id) {
+        <li class="poll-row">
+          <div class="poll-details">
+            <a class="poll-title" [routerLink]="['/admin/polls', poll.id]">{{ poll.question }}</a>
+            <p class="meta">
+              Створено: {{ poll.createdAt | date:'mediumDate' }}
+              <span aria-hidden="true">·</span>
+              Голосів: {{ poll.totalVotes }}
+            </p>
+          </div>
+          <button
+            class="button danger"
+            type="button"
+            [disabled]="deletingId() === poll.id"
+            (click)="deletePoll(poll)">
+            {{ deletingId() === poll.id ? 'Видалення…' : 'Видалити' }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</main>

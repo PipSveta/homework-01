@@ -1,0 +1,45 @@
+<main class="page" aria-labelledby="page-title">
+  <a class="back-link" routerLink="/">← До списку опитувань</a>
+
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="notice" role="status">Завантажуємо опитування…</p>
+  } @else if (survey(); as currentSurvey) {
+    <section class="survey-card">
+      <p class="eyebrow">Опитування</p>
+      <h1 id="page-title">{{ currentSurvey.question }}</h1>
+
+      @if (alreadyVoted()) {
+        <p class="notice">Ваш голос уже враховано. Повторно проголосувати не можна.</p>
+        <a class="button primary" [routerLink]="['/surveys', publicId, 'results']">Переглянути результати</a>
+      } @else {
+        <fieldset [disabled]="submitting()">
+          <legend>Оберіть один варіант</legend>
+          <div class="options">
+            @for (option of currentSurvey.options; track option.id) {
+              <label class="option">
+                <input
+                  type="radio"
+                  name="survey-option"
+                  [value]="option.id"
+                  [checked]="selectedOption() === option.id"
+                  (change)="selectOption(option.id)">
+                <span>{{ option.text }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+        <button
+          class="button primary"
+          type="button"
+          [disabled]="!selectedOption() || submitting()"
+          (click)="submitVote()">
+          {{ submitting() ? 'Надсилання…' : 'Проголосувати' }}
+        </button>
+      }
+    </section>
+  }
+</main>

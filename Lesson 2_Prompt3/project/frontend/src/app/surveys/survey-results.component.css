@@ -1,0 +1,102 @@
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  color: #315eb8;
+  text-decoration: none;
+}
+
+.results-card {
+  border: 1px solid #e5e9f1;
+  border-radius: 14px;
+  padding: 1.5rem;
+  background: #fff;
+}
+
+.eyebrow {
+  margin: 0 0 0.4rem;
+  color: #4969b1;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.45rem, 4vw, 2rem);
+}
+
+.total {
+  margin: 0 0 1.5rem;
+  color: #667085;
+}
+
+.results-list {
+  display: grid;
+  gap: 1.15rem;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.result-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.result-label span:last-child {
+  color: #667085;
+  white-space: nowrap;
+}
+
+.bar-track {
+  overflow: hidden;
+  height: 10px;
+  border-radius: 999px;
+  background: #edf0f5;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #315eb8;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  border-radius: 8px;
+  padding: 0.55rem 0.85rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.secondary {
+  color: #244b93;
+  background: #edf3ff;
+}
+
+.notice {
+  margin: 0 0 1rem;
+}
+
+.error {
+  color: #a13838;
+}
+
+@media (max-width: 560px) {
+  .result-label {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+}

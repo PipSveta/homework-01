@@ -1,0 +1,132 @@
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.page-heading,
+.survey-card,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-heading {
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: #4969b1;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+}
+
+.survey-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.survey-card,
+.empty,
+.notice {
+  border: 1px solid #e5e9f1;
+  border-radius: 12px;
+  background: #fff;
+  padding: 1.1rem 1.25rem;
+}
+
+.survey-copy h2 {
+  margin-bottom: 0.45rem;
+  font-size: 1.1rem;
+}
+
+.meta {
+  margin: 0;
+  color: #667085;
+  font-size: 0.9rem;
+}
+
+.actions {
+  flex: 0 0 auto;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.55rem 0.85rem;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  color: #fff;
+  background: #315eb8;
+}
+
+.secondary {
+  color: #244b93;
+  background: #edf3ff;
+}
+
+.danger {
+  color: #9e2f2f;
+  background: #fff0f0;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.notice {
+  margin-bottom: 1rem;
+}
+
+.error {
+  color: #a13838;
+  border-color: #f0caca;
+  background: #fff8f8;
+}
+
+.empty {
+  color: #667085;
+  text-align: center;
+  padding: 2rem 1.25rem;
+}
+
+.empty h2 {
+  color: #172033;
+}
+
+@media (max-width: 640px) {
+  .page-heading,
+  .survey-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,68 @@
+<main class="page" aria-labelledby="page-title">
+  <a class="back-link" routerLink="/">← До списку опитувань</a>
+  <section class="editor-card">
+    <p class="eyebrow">Адміністрування</p>
+    <h1 id="page-title">{{ isEditing ? 'Змінити опитування' : 'Створити опитування' }}</h1>
+
+    @if (error()) {
+      <p class="notice error" role="alert">{{ error() }}</p>
+    }
+    @if (loading()) {
+      <p class="notice" role="status">Завантажуємо опитування…</p>
+    } @else {
+      @if (isEditing && totalVotes() > 0) {
+        <p class="notice warning">В опитуванні вже є голоси ({{ totalVotes() }}). Його не можна змінити.</p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <label for="question">Запитання</label>
+        <textarea
+          id="question"
+          formControlName="question"
+          rows="3"
+          maxlength="300"
+          [readonly]="totalVotes() > 0"></textarea>
+        @if (question.touched && question.invalid) {
+          <p class="field-error">Введіть запитання довжиною від 5 до 300 символів.</p>
+        }
+
+        <fieldset formArrayName="options" [disabled]="totalVotes() > 0">
+          <legend>Варіанти відповіді (від 2 до 10)</legend>
+          <div class="option-list">
+            @for (control of options.controls; track $index; let i = $index) {
+              <div class="option-row">
+                <label class="sr-only" [for]="'option-' + i">Варіант {{ i + 1 }}</label>
+                <input
+                  [id]="'option-' + i"
+                  [formControlName]="i"
+                  maxlength="100"
+                  [attr.aria-invalid]="control.touched && control.invalid">
+                <button
+                  class="button remove"
+                  type="button"
+                  [disabled]="options.length <= 2 || totalVotes() > 0"
+                  [attr.aria-label]="'Видалити варіант ' + (i + 1)"
+                  (click)="removeOption(i)">Видалити</button>
+              </div>
+              @if (control.touched && control.invalid) {
+                <p class="field-error">Варіант має містити від 1 до 100 символів.</p>
+              }
+            }
+          </div>
+          <button
+            class="button secondary"
+            type="button"
+            [disabled]="options.length >= 10 || totalVotes() > 0"
+            (click)="addOption()">Додати варіант</button>
+        </fieldset>
+
+        <button
+          class="button primary"
+          type="submit"
+          [disabled]="form.invalid || saving() || totalVotes() > 0">
+          {{ saving() ? 'Збереження…' : (isEditing ? 'Зберегти зміни' : 'Створити опитування') }}
+        </button>
+      </form>
+    }
+  </section>
+</main>

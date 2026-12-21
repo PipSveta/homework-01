@@ -15,11 +15,12 @@ description: Add or change Daily Reflection application behavior across the brow
 ## Workflow
 
 1. Read the relevant existing UI handlers, state shape, and server routes before editing.
-2. Keep the existing UI patterns, light theme, and current navigation.
-3. If behavior changes state, update the browser state and its SQLite serialization together. Keep the `daily_reflection_state_v1` format compatible; migrate legacy `questions` into a primary question set and assign old entries to it.
-4. Preserve autosave feedback and make persistence failures visible.
-5. Avoid adding features outside the user's requested scope.
-6. Validate the changed behavior in the smallest useful way, then report files changed and checks run.
+2. If a matching proposal exists in `specs/`, read it and use its acceptance criteria as the implementation checklist.
+3. Keep the existing UI patterns, light theme, and current navigation.
+4. If behavior changes state, update the browser state and its SQLite serialization together. Keep the `daily_reflection_state_v1` format compatible; migrate legacy `questions` into a primary question set and assign old entries to it.
+5. Preserve autosave feedback and make persistence failures visible.
+6. Avoid adding features outside the user's requested scope.
+7. Validate the changed behavior in the smallest useful way, then report files changed and checks run.
 
 ## Safety and correctness
 

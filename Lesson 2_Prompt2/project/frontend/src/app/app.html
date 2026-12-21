@@ -1,0 +1,21 @@
+<header class="site-header" role="banner">
+  <a class="brand" routerLink="/" aria-label="Головна сторінка PollApp">{{ title() }}</a>
+  <nav class="nav" aria-label="Основна навігація">
+    @if (!isAuthenticated()) {
+      <a routerLink="/login" class="nav-link">Вхід</a>
+      <a routerLink="/register" class="nav-link">Реєстрація</a>
+    } @else {
+      <a routerLink="/" class="nav-link">Опитування</a>
+      @if (isAdmin()) {
+        <a routerLink="/surveys/new" class="nav-link">Створити опитування</a>
+      }
+      <span class="user">{{ userEmail() }}</span>
+      <button type="button" class="nav-link" (click)="logout()">Вихід</button>
+    }
+  </nav>
+  <a class="skip-link" href="#main">Перейти до контенту</a>
+</header>
+
+<div id="main">
+  <router-outlet></router-outlet>
+</div>

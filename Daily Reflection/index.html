@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Reflection — Ежедневная рефлексия</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fb;
+      --border: #e2e6ee;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --danger: #dc2626;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      color: var(--primary);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .surface-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .date-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .date-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-controls h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      min-width: 190px;
+      text-align: center;
+    }
+
+    .save-status {
+      font-size: 0.88rem;
+      color: var(--success);
+      font-weight: 500;
+    }
+
+    .save-status.muted {
+      color: var(--muted);
+    }
+
+    button.btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button.btn:hover {
+      background: var(--surface);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    button.btn-danger:hover {
+      background: #fef2f2;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .skip-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      background: none;
+      border: none;
+      text-decoration: underline;
+      padding: 0;
+    }
+
+    textarea, input[type="text"], input[type="email"], input[type="date"], select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tag-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tag-chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 0.85;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 0.92rem;
+    }
+
+    .cal-day:hover {
+      background: var(--surface);
+    }
+
+    .cal-day.empty {
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-day.today {
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .cal-day.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-top: 4px;
+    }
+
+    /* Search & Weekly */
+    .entry-preview {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: var(--bg);
+    }
+
+    .entry-preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .entry-date {
+      font-weight: 700;
+    }
+
+    .entry-snippet {
+      font-size: 0.92rem;
+      color: #374151;
+      margin: 4px 0;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .badge.pro {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">Daily <span>Reflection</span></div>
+      <nav>
+        <button class="nav-btn active" data-view="today">Сегодня</button>
+        <button class="nav-btn" data-view="calendar">Календарь</button>
+        <button class="nav-btn" data-view="search">Поиск</button>
+        <button class="nav-btn" data-view="weekly">Итоги недели</button>
+        <button class="nav-btn" data-view="settings">Настройки</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- TODAY / EDITOR VIEW -->
+    <section id="view-today" class="view active">
+      <div class="date-bar">
+        <div class="date-controls">
+          <button class="btn" id="prev-day-btn" title="Предыдущий день">←</button>
+          <h1 id="current-date-title"></h1>
+          <button class="btn" id="next-day-btn" title="Следующий день">→</button>
+          <button class="btn" id="go-today-btn">Сегодня</button>
+        </div>
+        <div class="save-status muted" id="save-status">Нет изменений</div>
+      </div>
+
+      <div class="surface-card">
+        <label class="muted" for="entry-question-set-select">Набор вопросов для этой даты</label>
+        <select id="entry-question-set-select"></select>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <div class="card">
+        <div class="question-header">
+          <label class="question-title" for="free-note-input">Свободная заметка</label>
+        </div>
+        <textarea id="free-note-input" placeholder="Любые мысли, события или наблюдения за день..."></textarea>
+      </div>
+
+      <div class="card">
+        <div class="question-title" style="margin-bottom: 10px;">Метки (теги)</div>
+        <div class="tags-list" id="editor-tags-list"></div>
+        <div class="inline-row" style="max-width: 340px;">
+          <input type="text" id="new-tag-input" placeholder="Новая метка (например, Работа)" />
+          <button class="btn" id="add-tag-btn">Добавить</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDAR VIEW -->
+    <section id="view-calendar" class="view">
+      <div class="card">
+        <div class="cal-header">
+          <button class="btn" id="cal-prev-btn">←</button>
+          <h2 id="cal-month-title" style="margin: 0; font-size: 1.2rem;"></h2>
+          <button class="btn" id="cal-next-btn">→</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <p class="muted" style="margin: 14px 0 0;">Точкой отмечены дни, в которых есть сохранённые записи. Нажмите на день, чтобы открыть его.</p>
+      </div>
+    </section>
+
+    <!-- SEARCH VIEW -->
+    <section id="view-search" class="view">
+      <div class="surface-card">
+        <div class="grid-2">
+          <div>
+            <label class="muted" for="search-query-input">Поиск по тексту</label>
+            <input type="text" id="search-query-input" placeholder="Введите слово или фразу..." />
+          </div>
+          <div>
+            <label class="muted" for="search-tag-select">Фильтр по метке</label>
+            <select id="search-tag-select">
+              <option value="">Все метки</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="search-results"></div>
+    </section>
+
+    <!-- WEEKLY REVIEW VIEW -->
+    <section id="view-weekly" class="view">
+      <div class="date-bar">
+        <div class="date-controls">
+          <button class="btn" id="week-prev-btn">←</button>
+          <h2 id="week-range-title" style="margin: 0; font-size: 1.2rem;"></h2>
+          <button class="btn" id="week-next-btn">→</button>
+        </div>
+        <button class="btn" id="week-current-btn">Текущая неделя</button>
+      </div>
+      <div id="weekly-results"></div>
+    </section>
+
+    <!-- SETTINGS & MONETIZATION VIEW -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2 style="margin-top: 0; font-size: 1.15rem;">Профиль</h2>
+        <div class="grid-2">
+          <div>
+            <label class="muted" for="user-name-input">Имя</label>
+            <input type="text" id="user-name-input" />
+          </div>
+          <div>
+            <label class="muted" for="user-email-input">Электронная почта</label>
+            <input type="email" id="user-email-input" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="question-header">
+          <h2 style="margin: 0; font-size: 1.15rem;">Подписка <span id="plan-badge" class="badge">Бесплатный</span></h2>
+          <button class="btn btn-primary" id="toggle-pro-btn">Включить Pro (демо)</button>
+        </div>
+        <p class="muted" style="margin-bottom: 12px;">
+          Базовый журнал доступен бесплатно. Подписка <strong>Pro</strong> открывает собственные наборы вопросов и экспорт всех записей.
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn" id="export-json-btn">Экспорт в JSON</button>
+          <button class="btn" id="export-md-btn">Экспорт в Markdown</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top: 0; font-size: 1.15rem;">Наборы вопросов</h2>
+        <p class="muted">Создавайте отдельные наборы для разных тем и выбирайте нужный набор для каждой даты.</p>
+        <div class="grid-2">
+          <div>
+            <label class="muted" for="settings-question-set-select">Набор для редактирования</label>
+            <select id="settings-question-set-select"></select>
+          </div>
+          <div>
+            <label class="muted" for="question-set-name-input">Название набора</label>
+            <input type="text" id="question-set-name-input" />
+          </div>
+        </div>
+        <div class="inline-row" style="max-width: 520px; margin-top: 12px;">
+          <input type="text" id="new-question-set-input" placeholder="Название нового набора..." />
+          <button class="btn" id="add-question-set-btn">Создать набор</button>
+          <button class="btn btn-danger" id="delete-question-set-btn">Удалить набор</button>
+        </div>
+        <p class="muted" id="question-set-hint" style="margin: 10px 0;"></p>
+        <div id="settings-questions-list"></div>
+        <div id="add-question-box" style="margin-top: 12px;">
+          <div class="inline-row">
+            <input type="text" id="new-question-input" placeholder="Текст нового вопроса..." />
+            <button class="btn btn-primary" id="add-question-btn">Добавить вопрос</button>
+          </div>
+        </div>
+        <p class="muted" id="questions-pro-hint" style="margin: 10px 0 0;"></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "daily_reflection_state_v1";
+
+    function toDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateStr(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDisplayDate(str) {
+      const d = parseDateStr(str);
+      return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function formatTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function getDefaultState() {
+      return {
+        user: {
+          name: "Пользователь",
+          email: ""
+        },
+        subscription: {
+          isPro: false
+        },
+        questionSets: [
+          {
+            id: "qs_default",
+            name: "Основной набор",
+            questions: [
+              { id: "q1", text: "Что сегодня удалось?", order: 1 },
+              { id: "q2", text: "Что забрало больше всего сил или внимания?", order: 2 },
+              { id: "q3", text: "Что я хочу сделать иначе завтра?", order: 3 }
+            ]
+          }
+        ],
+        tags: [
+          { id: "t1", name: "Работа" },
+          { id: "t2", name: "Семья" },
+          { id: "t3", name: "Здоровье" },
+          { id: "t4", name: "Идеи" }
+        ],
+        entries: []
+      };
+    }
+
+    function normalizeState(rawState) {
+      const defaults = getDefaultState();
+      const parsed = rawState && typeof rawState === "object" ? rawState : {};
+      const defaultQuestions = Array.isArray(parsed.questions)
+        ? parsed.questions
+        : defaults.questionSets[0].questions;
+      const questionSets = Array.isArray(parsed.questionSets) && parsed.questionSets.length
+        ? parsed.questionSets.map(set => ({
+            ...set,
+            questions: Array.isArray(set.questions) ? set.questions : []
+          }))
+        : [{ id: "qs_default", name: "Основной набор", questions: defaultQuestions }];
+      const firstSetId = questionSets[0].id;
+      const entries = Array.isArray(parsed.entries) ? parsed.entries.map(entry => ({
+        ...entry,
+        questionSetId: questionSets.some(set => set.id === entry.questionSetId)
+          ? entry.questionSetId
+          : firstSetId,
+        answers: entry.answers && typeof entry.answers === "object" ? entry.answers : {},
+        tagIds: Array.isArray(entry.tagIds) ? entry.tagIds : []
+      })) : [];
+      const currentState = { ...parsed };
+      delete currentState.questions;
+      return { ...defaults, ...currentState, questionSets, entries };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return normalizeState(JSON.parse(raw));
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let selectedDate = toDateStr(new Date());
+    let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let weekOffset = 0;
+    let settingsQuestionSetId = null;
+    let saveTimer = null;
+    let saveQueue = Promise.resolve(true);
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (error) {
+        console.error("Не удалось сохранить локальную копию данных:", error);
+      }
+
+      const snapshot = JSON.stringify(state);
+      saveQueue = saveQueue.then(async () => {
+        const response = await fetch("/api/state", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: snapshot
+        });
+        if (!response.ok) {
+          throw new Error(`Ошибка сервера (${response.status})`);
+        }
+        return true;
+      }).catch(error => {
+        console.error("Не удалось сохранить данные в SQLite:", error);
+        setSaveStatus("Ошибка сохранения в базе данных", true);
+        return false;
+      });
+      return saveQueue;
+    }
+
+    function getQuestionSet(setId) {
+      return state.questionSets.find(set => set.id === setId) || state.questionSets[0];
+    }
+
+    function getEntryQuestionSetId(entry) {
+      return entry && getQuestionSet(entry.questionSetId)
+        ? getQuestionSet(entry.questionSetId).id
+        : state.questionSets[0].id;
+    }
+
+    function getSortedQuestions(setId) {
+      const questionSet = getQuestionSet(setId);
+      return questionSet ? [...questionSet.questions].sort((a, b) => a.order - b.order) : [];
+    }
+
+    function getEntry(dateStr) {
+      return state.entries.find(e => e.date === dateStr) || null;
+    }
+
+    function getOrCreateEntry(dateStr, questionSetId) {
+      let entry = getEntry(dateStr);
+      if (!entry) {
+        entry = {
+          id: "e_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          author: state.user.name || "Пользователь",
+          date: dateStr,
+          questionSetId: questionSetId || state.questionSets[0].id,
+          answers: {},
+          freeNote: "",
+          tagIds: [],
+          updatedAt: new Date().toISOString()
+        };
+        state.entries.push(entry);
+      }
+      if (!entry.questionSetId) {
+        entry.questionSetId = questionSetId || state.questionSets[0].id;
+      }
+      return entry;
+    }
+
+    function hasEntryContent(entry) {
+      if (!entry) return false;
+      if (entry.freeNote && entry.freeNote.trim()) return true;
+      if (entry.tagIds && entry.tagIds.length > 0) return true;
+      return Object.values(entry.answers || {}).some(v => v && v.trim());
+    }
+
+    function setSaveStatus(text, isMuted = false) {
+      const el = document.getElementById("save-status");
+      el.textContent = text;
+      el.classList.toggle("muted", isMuted);
+    }
+
+    function scheduleSave(dateStr = selectedDate) {
+      if (dateStr === selectedDate) {
+        setSaveStatus("Сохранение черновика...", true);
+      }
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const entry = getEntry(dateStr);
+        if (entry) {
+          entry.author = state.user.name || "Пользователь";
+          entry.updatedAt = new Date().toISOString();
+          const saved = await persistState();
+          if (saved && dateStr === selectedDate) {
+            setSaveStatus(`Черновик сохранён в ${formatTime(entry.updatedAt)}`, false);
+          }
+        }
+      }, 450);
+    }
+
+    // Navigation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const view = btn.dataset.view;
+        switchView(view);
+      });
+    });
+
+    function switchView(viewName) {
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view").forEach(v => {
+        v.classList.toggle("active", v.id === `view-${viewName}`);
+      });
+
+      if (viewName === "today") renderEditor();
+      if (viewName === "calendar") renderCalendar();
+      if (viewName === "search") renderSearch();
+      if (viewName === "weekly") renderWeekly();
+      if (viewName === "settings") renderSettings();
+    }
+
+    // Editor
+    function renderEditor() {
+      const isToday = selectedDate === toDateStr(new Date());
+      document.getElementById("current-date-title").textContent =
+        isToday ? `Сегодня, ${formatDisplayDate(selectedDate)}` : formatDisplayDate(selectedDate);
+
+      const entry = getEntry(selectedDate);
+      if (entry && entry.updatedAt && hasEntryContent(entry)) {
+        setSaveStatus(`Черновик сохранён в ${formatTime(entry.updatedAt)}`, false);
+      } else {
+        setSaveStatus("Черновик ещё не заполнен", true);
+      }
+
+      const questionSetSelect = document.getElementById("entry-question-set-select");
+      questionSetSelect.innerHTML = "";
+      state.questionSets.forEach(questionSet => {
+        const option = document.createElement("option");
+        option.value = questionSet.id;
+        option.textContent = questionSet.name;
+        questionSetSelect.appendChild(option);
+      });
+      questionSetSelect.value = getEntryQuestionSetId(entry);
+      questionSetSelect.disabled = !state.subscription.isPro && state.questionSets.length > 1;
+
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      const questions = getSortedQuestions(questionSetSelect.value);
+      if (questions.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "muted";
+        emptyMessage.textContent = "В этом наборе пока нет вопросов. Добавьте вопросы в настройках.";
+        container.appendChild(emptyMessage);
+      }
+
+      questions.forEach(q => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const header = document.createElement("div");
+        header.className = "question-header";
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = q.text;
+
+        const skipBtn = document.createElement("button");
+        skipBtn.className = "skip-label";
+        skipBtn.type = "button";
+        skipBtn.textContent = "Пропустить";
+
+        const textarea = document.createElement("textarea");
+        textarea.placeholder = "Короткий ответ (можно оставить пустым)...";
+        textarea.value = entry && entry.answers[q.id] ? entry.answers[q.id] : "";
+
+        skipBtn.addEventListener("click", () => {
+          textarea.value = "";
+          const currentEntry = getEntry(selectedDate);
+          if (currentEntry && currentEntry.answers[q.id]) {
+            delete currentEntry.answers[q.id];
+            scheduleSave();
+          }
+        });
+
+        textarea.addEventListener("input", () => {
+          const e = getOrCreateEntry(selectedDate);
+          e.answers[q.id] = textarea.value;
+          scheduleSave();
+        });
+
+        header.appendChild(title);
+        header.appendChild(skipBtn);
+        card.appendChild(header);
+        card.appendChild(textarea);
+        container.appendChild(card);
+      });
+
+      const freeNoteEl = document.getElementById("free-note-input");
+      freeNoteEl.value = entry ? entry.freeNote || "" : "";
+
+      renderEditorTags();
+    }
+
+    document.getElementById("entry-question-set-select").addEventListener("change", event => {
+      if (!state.subscription.isPro) return;
+      const questionSetId = event.target.value;
+      const entry = getOrCreateEntry(selectedDate, questionSetId);
+      entry.questionSetId = questionSetId;
+      renderEditor();
+      scheduleSave(selectedDate);
+    });
+
+    document.getElementById("free-note-input").addEventListener("input", (ev) => {
+      const e = getOrCreateEntry(selectedDate);
+      e.freeNote = ev.target.value;
+      scheduleSave();
+    });
+
+    function renderEditorTags() {
+      const list = document.getElementById("editor-tags-list");
+      list.innerHTML = "";
+      const entry = getEntry(selectedDate);
+      const activeIds = entry ? entry.tagIds || [] : [];
+
+      state.tags.forEach(tag => {
+        const chip = document.createElement("div");
+        chip.className = "tag-chip" + (activeIds.includes(tag.id) ? " selected" : "");
+        chip.textContent = tag.name;
+        chip.addEventListener("click", () => {
+          const e = getOrCreateEntry(selectedDate);
+          if (!e.tagIds) e.tagIds = [];
+          const idx = e.tagIds.indexOf(tag.id);
+          if (idx >= 0) e.tagIds.splice(idx, 1);
+          else e.tagIds.push(tag.id);
+          renderEditorTags();
+          scheduleSave();
+        });
+        list.appendChild(chip);
+      });
+    }
+
+    document.getElementById("add-tag-btn").addEventListener("click", () => {
+      const input = document.getElementById("new-tag-input");
+      const name = input.value.trim();
+      if (!name) return;
+      if (!state.tags.some(t => t.name.toLowerCase() === name.toLowerCase())) {
+        const newTag = { id: "t_" + Date.now(), name };
+        state.tags.push(newTag);
+        const e = getOrCreateEntry(selectedDate);
+        e.tagIds = e.tagIds || [];
+        e.tagIds.push(newTag.id);
+        persistState();
+      }
+      input.value = "";
+      renderEditorTags();
+      scheduleSave();
+    });
+
+    document.getElementById("prev-day-btn").addEventListener("click", () => {
+      const d = parseDateStr(selectedDate);
+      d.setDate(d.getDate() - 1);
+      selectedDate = toDateStr(d);
+      renderEditor();
+    });
+
+    document.getElementById("next-day-btn").addEventListener("click", () => {
+      const d = parseDateStr(selectedDate);
+      d.setDate(d.getDate() + 1);
+      selectedDate = toDateStr(d);
+      renderEditor();
+    });
+
+    document.getElementById("go-today-btn").addEventListener("click", () => {
+      selectedDate = toDateStr(new Date());
+      renderEditor();
+    });
+
+    // Calendar
+    function renderCalendar() {
+      const title = calendarMonth.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+      document.getElementById("cal-month-title").textContent = title.charAt(0).toUpperCase() + title.slice(1);
+
+      const grid = document.getElementById("cal-grid");
+      grid.innerHTML = "";
+
+      ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].forEach(day => {
+        const el = document.createElement("div");
+        el.className = "cal-weekday";
+        el.textContent = day;
+        grid.appendChild(el);
+      });
+
+      const year = calendarMonth.getFullYear();
+      const month = calendarMonth.getMonth();
+      const firstDay = new Date(year, month, 1);
+      let startOffset = firstDay.getDay() - 1;
+      if (startOffset < 0) startOffset = 6;
+
+      for (let i = 0; i < startOffset; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cal-day empty";
+        grid.appendChild(empty);
+      }
+
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = toDateStr(new Date());
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = toDateStr(new Date(year, month, day));
+        const entry = getEntry(dateStr);
+        const btn = document.createElement("button");
+        btn.className = "cal-day";
+        if (dateStr === todayStr) btn.classList.add("today");
+        if (dateStr === selectedDate) btn.classList.add("selected");
+
+        btn.textContent = String(day);
+        if (hasEntryContent(entry)) {
+          const dot = document.createElement("div");
+          dot.className = "cal-dot";
+          btn.appendChild(dot);
+        }
+
+        btn.addEventListener("click", () => {
+          selectedDate = dateStr;
+          switchView("today");
+        });
+
+        grid.appendChild(btn);
+      }
+    }
+
+    document.getElementById("cal-prev-btn").addEventListener("click", () => {
+      calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1);
+      renderCalendar();
+    });
+
+    document.getElementById("cal-next-btn").addEventListener("click", () => {
+      calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    // Helper for rendering entry cards
+    function createEntryPreviewCard(entry) {
+      const card = document.createElement("div");
+      card.className = "entry-preview";
+
+      const header = document.createElement("div");
+      header.className = "entry-preview-header";
+
+      const dateEl = document.createElement("div");
+      dateEl.className = "entry-date";
+      dateEl.textContent = formatDisplayDate(entry.date);
+
+      const openBtn = document.createElement("button");
+      openBtn.className = "btn";
+      openBtn.textContent = "Открыть";
+      openBtn.addEventListener("click", () => {
+        selectedDate = entry.date;
+        switchView("today");
+      });
+
+      header.appendChild(dateEl);
+      header.appendChild(openBtn);
+      card.appendChild(header);
+
+      getSortedQuestions(getEntryQuestionSetId(entry)).forEach(q => {
+        const ans = entry.answers && entry.answers[q.id];
+        if (ans && ans.trim()) {
+          const p = document.createElement("div");
+          p.className = "entry-snippet";
+          const label = document.createElement("strong");
+          label.textContent = q.text;
+          p.appendChild(label);
+          p.appendChild(document.createTextNode(` ${ans}`));
+          card.appendChild(p);
+        }
+      });
+
+      if (entry.freeNote && entry.freeNote.trim()) {
+        const p = document.createElement("div");
+        p.className = "entry-snippet";
+        const label = document.createElement("strong");
+        label.textContent = "Заметка:";
+        p.appendChild(label);
+        p.appendChild(document.createTextNode(` ${entry.freeNote}`));
+        card.appendChild(p);
+      }
+
+      if (entry.tagIds && entry.tagIds.length > 0) {
+        const tagsWrap = document.createElement("div");
+        tagsWrap.style.marginTop = "8px";
+        tagsWrap.style.display = "flex";
+        tagsWrap.style.gap = "6px";
+        tagsWrap.style.flexWrap = "wrap";
+        entry.tagIds.forEach(id => {
+          const tag = state.tags.find(t => t.id === id);
+          if (tag) {
+            const b = document.createElement("span");
+            b.className = "badge";
+            b.textContent = tag.name;
+            tagsWrap.appendChild(b);
+          }
+        });
+        card.appendChild(tagsWrap);
+      }
+
+      return card;
+    }
+
+    // Search
+    function renderSearch() {
+      const select = document.getElementById("search-tag-select");
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">Все метки</option>';
+      state.tags.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.name;
+        select.appendChild(opt);
+      });
+      select.value = currentVal;
+
+      const query = document.getElementById("search-query-input").value.trim().toLowerCase();
+      const tagId = select.value;
+
+      const resultsEl = document.getElementById("search-results");
+      resultsEl.innerHTML = "";
+
+      const matched = state.entries
+        .filter(hasEntryContent)
+        .filter(e => {
+          if (tagId && !(e.tagIds || []).includes(tagId)) return false;
+          if (!query) return true;
+          const haystack = [
+            e.freeNote || "",
+            ...Object.values(e.answers || {})
+          ].join(" ").toLowerCase();
+          return haystack.includes(query);
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      if (matched.length === 0) {
+        resultsEl.innerHTML = '<p class="muted">Записи не найдены.</p>';
+        return;
+      }
+
+      matched.forEach(e => resultsEl.appendChild(createEntryPreviewCard(e)));
+    }
+
+    document.getElementById("search-query-input").addEventListener("input", renderSearch);
+    document.getElementById("search-tag-select").addEventListener("change", renderSearch);
+
+    // Weekly review
+    function getWeekBounds(offset) {
+      const now = new Date();
+      const day = now.getDay();
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday + offset * 7);
+      const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+      return { monday, sunday };
+    }
+
+    function renderWeekly() {
+      const { monday, sunday } = getWeekBounds(weekOffset);
+      const startStr = toDateStr(monday);
+      const endStr = toDateStr(sunday);
+
+      document.getElementById("week-range-title").textContent =
+        `${monday.toLocaleDateString("ru-RU", { day: "numeric", month: "short" })} — ${sunday.toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" })}`;
+
+      const resultsEl = document.getElementById("weekly-results");
+      resultsEl.innerHTML = "";
+
+      const entries = state.entries
+        .filter(hasEntryContent)
+        .filter(e => e.date >= startStr && e.date <= endStr)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      if (entries.length === 0) {
+        resultsEl.innerHTML = '<div class="card"><p class="muted" style="margin:0;">За эту неделю пока нет записей.</p></div>';
+        return;
+      }
+
+      entries.forEach(e => resultsEl.appendChild(createEntryPreviewCard(e)));
+    }
+
+    document.getElementById("week-prev-btn").addEventListener("click", () => { weekOffset--; renderWeekly(); });
+    document.getElementById("week-next-btn").addEventListener("click", () => { weekOffset++; renderWeekly(); });
+    document.getElementById("week-current-btn").addEventListener("click", () => { weekOffset = 0; renderWeekly(); });
+
+    // Settings
+    function renderSettings() {
+      document.getElementById("user-name-input").value = state.user.name || "";
+      document.getElementById("user-email-input").value = state.user.email || "";
+
+      const isPro = Boolean(state.subscription.isPro);
+      const badge = document.getElementById("plan-badge");
+      badge.textContent = isPro ? "Pro" : "Бесплатный";
+      badge.className = "badge" + (isPro ? " pro" : "");
+      document.getElementById("toggle-pro-btn").textContent = isPro ? "Выключить Pro" : "Включить Pro (демо)";
+
+      if (!getQuestionSet(settingsQuestionSetId)) {
+        settingsQuestionSetId = state.questionSets[0].id;
+      }
+
+      const setSelect = document.getElementById("settings-question-set-select");
+      setSelect.innerHTML = "";
+      state.questionSets.forEach(questionSet => {
+        const option = document.createElement("option");
+        option.value = questionSet.id;
+        option.textContent = questionSet.name;
+        setSelect.appendChild(option);
+      });
+      setSelect.value = settingsQuestionSetId;
+
+      const questionSet = getQuestionSet(settingsQuestionSetId);
+      const setNameInput = document.getElementById("question-set-name-input");
+      setNameInput.value = questionSet.name;
+      setNameInput.disabled = !isPro;
+      document.getElementById("new-question-set-input").disabled = !isPro;
+      document.getElementById("add-question-set-btn").disabled = !isPro;
+
+      const setHasSavedEntries = state.entries.some(entry =>
+        getEntryQuestionSetId(entry) === questionSet.id && hasEntryContent(entry)
+      );
+      const deleteSetButton = document.getElementById("delete-question-set-btn");
+      deleteSetButton.disabled = !isPro || state.questionSets.length <= 1 || setHasSavedEntries;
+      deleteSetButton.title = setHasSavedEntries
+        ? "Нельзя удалить набор, в котором есть сохранённые записи"
+        : "";
+      document.getElementById("question-set-hint").textContent = !isPro
+        ? "Включите демо-режим Pro, чтобы создавать и редактировать наборы вопросов."
+        : setHasSavedEntries
+          ? "Этот набор используется в записях: его нельзя удалить, но можно переименовать и изменить вопросы."
+          : "Для набора можно добавить свои вопросы. Набор с сохранёнными ответами, заметкой или метками удалить нельзя.";
+
+      const list = document.getElementById("settings-questions-list");
+      list.innerHTML = "";
+      const questions = getSortedQuestions(questionSet.id);
+      if (questions.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "muted";
+        emptyMessage.textContent = "В наборе пока нет вопросов.";
+        list.appendChild(emptyMessage);
+      }
+
+      questions.forEach(q => {
+        const row = document.createElement("div");
+        row.className = "inline-row";
+        row.style.marginBottom = "8px";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = q.text;
+        input.disabled = !isPro;
+        input.addEventListener("change", () => {
+          q.text = input.value.trim() || q.text;
+          persistState();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = "Удалить";
+        delBtn.disabled = !isPro || questionSet.questions.length <= 1;
+        delBtn.addEventListener("click", () => {
+          questionSet.questions = questionSet.questions.filter(item => item.id !== q.id);
+          questionSet.questions.forEach((item, i) => item.order = i + 1);
+          persistState();
+          renderSettings();
+        });
+
+        row.appendChild(input);
+        row.appendChild(delBtn);
+        list.appendChild(row);
+      });
+
+      document.getElementById("new-question-input").disabled = !isPro;
+      document.getElementById("add-question-btn").disabled = !isPro;
+      document.getElementById("export-json-btn").disabled = !isPro;
+      document.getElementById("export-md-btn").disabled = !isPro;
+
+      document.getElementById("questions-pro-hint").textContent = isPro
+        ? "Режим Pro активен: можно создавать наборы, редактировать вопросы и экспортировать записи."
+        : "Чтобы создавать наборы, редактировать вопросы и экспортировать записи, включите демо-режим Pro выше.";
+    }
+
+    document.getElementById("user-name-input").addEventListener("input", (e) => {
+      state.user.name = e.target.value;
+      persistState();
+    });
+
+    document.getElementById("user-email-input").addEventListener("input", (e) => {
+      state.user.email = e.target.value;
+      persistState();
+    });
+
+    document.getElementById("toggle-pro-btn").addEventListener("click", () => {
+      state.subscription.isPro = !state.subscription.isPro;
+      persistState();
+      renderSettings();
+      renderEditor();
+    });
+
+    document.getElementById("settings-question-set-select").addEventListener("change", event => {
+      settingsQuestionSetId = event.target.value;
+      renderSettings();
+    });
+
+    document.getElementById("question-set-name-input").addEventListener("change", event => {
+      if (!state.subscription.isPro) return;
+      const questionSet = getQuestionSet(settingsQuestionSetId);
+      const name = event.target.value.trim();
+      if (name && !state.questionSets.some(set =>
+        set.id !== questionSet.id && set.name.toLowerCase() === name.toLowerCase()
+      )) {
+        questionSet.name = name;
+        persistState();
+      }
+      renderSettings();
+      renderEditor();
+    });
+
+    document.getElementById("add-question-set-btn").addEventListener("click", () => {
+      if (!state.subscription.isPro) return;
+      const input = document.getElementById("new-question-set-input");
+      const name = input.value.trim();
+      if (!name) return;
+      if (state.questionSets.some(set => set.name.toLowerCase() === name.toLowerCase())) {
+        document.getElementById("question-set-hint").textContent = "Набор с таким названием уже существует.";
+        return;
+      }
+
+      const questionSet = {
+        id: "qs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+        name,
+        questions: []
+      };
+      state.questionSets.push(questionSet);
+      settingsQuestionSetId = questionSet.id;
+      input.value = "";
+      persistState();
+      renderSettings();
+    });
+
+    document.getElementById("delete-question-set-btn").addEventListener("click", () => {
+      if (!state.subscription.isPro || state.questionSets.length <= 1) return;
+      const questionSet = getQuestionSet(settingsQuestionSetId);
+      if (state.entries.some(entry =>
+        getEntryQuestionSetId(entry) === questionSet.id && hasEntryContent(entry)
+      )) return;
+      const replacementSetId = state.questionSets.find(set => set.id !== questionSet.id).id;
+      state.entries.forEach(entry => {
+        if (getEntryQuestionSetId(entry) === questionSet.id) {
+          entry.questionSetId = replacementSetId;
+        }
+      });
+      state.questionSets = state.questionSets.filter(set => set.id !== questionSet.id);
+      settingsQuestionSetId = replacementSetId;
+      persistState();
+      renderSettings();
+      renderEditor();
+    });
+
+    document.getElementById("add-question-btn").addEventListener("click", () => {
+      if (!state.subscription.isPro) return;
+      const input = document.getElementById("new-question-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const questionSet = getQuestionSet(settingsQuestionSetId);
+      questionSet.questions.push({
+        id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+        text,
+        order: questionSet.questions.length + 1
+      });
+      input.value = "";
+      persistState();
+      renderSettings();
+      renderEditor();
+    });
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("export-json-btn").addEventListener("click", () => {
+      if (!state.subscription.isPro) return;
+      downloadFile("daily-reflection-export.json", JSON.stringify(state, null, 2), "application/json");
+    });
+
+    document.getElementById("export-md-btn").addEventListener("click", () => {
+      if (!state.subscription.isPro) return;
+      const lines = ["# Daily Reflection — Экспорт записей", ""];
+      const sorted = [...state.entries].filter(hasEntryContent).sort((a, b) => a.date.localeCompare(b.date));
+      sorted.forEach(e => {
+        lines.push(`## ${formatDisplayDate(e.date)}`);
+        getSortedQuestions(getEntryQuestionSetId(e)).forEach(q => {
+          const ans = e.answers && e.answers[q.id];
+          if (ans && ans.trim()) {
+            lines.push(`- **${q.text}** ${ans.trim()}`);
+          }
+        });
+        if (e.freeNote && e.freeNote.trim()) {
+          lines.push(`- **Свободная заметка:** ${e.freeNote.trim()}`);
+        }
+        lines.push("");
+      });
+      downloadFile("daily-reflection-export.md", lines.join("\n"), "text/markdown");
+    });
+
+    async function initializeApp() {
+      let connectionError = "";
+      try {
+        const response = await fetch("/api/state");
+        if (!response.ok) {
+          throw new Error(`Ошибка сервера (${response.status})`);
+        }
+
+        const result = await response.json();
+        if (result.initialized) {
+          state = normalizeState(result.state);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (error) {
+            console.error("Не удалось обновить локальную копию данных:", error);
+          }
+        } else {
+          state = loadState();
+          if (!(await persistState())) {
+            connectionError = "Ошибка сохранения в базе данных";
+          }
+        }
+      } catch (error) {
+        console.error("Не удалось загрузить данные из SQLite:", error);
+        state = loadState();
+        connectionError = "База недоступна — запустите приложение через python server.py";
+      }
+
+      renderEditor();
+      if (connectionError) {
+        setSaveStatus(connectionError, true);
+      }
+    }
+
+    initializeApp();
+  </script>
+</body>
+</html>

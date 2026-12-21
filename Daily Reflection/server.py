@@ -3,7 +3,7 @@ import sqlite3
 from contextlib import closing
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -376,6 +376,15 @@ def write_state(state):
                 )
 
 
+def delete_entry(entry_id):
+    with closing(connect_database()) as connection:
+        with connection:
+            cursor = connection.execute(
+                "DELETE FROM entries WHERE id = ?", (entry_id,)
+            )
+            return cursor.rowcount == 1
+
+
 class ReflectionHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(BASE_DIR), **kwargs)
@@ -393,6 +402,30 @@ class ReflectionHandler(SimpleHTTPRequestHandler):
             self.send_json(200, read_state())
             return
         super().do_GET()
+
+    def do_DELETE(self):
+        path = urlsplit(self.path).path
+        prefix = "/api/entries/"
+        if not path.startswith(prefix):
+            self.send_json(404, {"error": "Маршрут не найден"})
+            return
+
+        encoded_entry_id = path[len(prefix):]
+        if not encoded_entry_id or "/" in encoded_entry_id:
+            self.send_json(400, {"error": "Некорректный ID записи"})
+            return
+
+        try:
+            deleted = delete_entry(unquote(encoded_entry_id))
+        except sqlite3.Error:
+            self.send_json(500, {"error": "Не удалось удалить запись из SQLite"})
+            return
+
+        if not deleted:
+            self.send_json(404, {"error": "Запись не найдена"})
+            return
+
+        self.send_json(200, {"ok": True})
 
     def do_PUT(self):
         if urlsplit(self.path).path != "/api/state":

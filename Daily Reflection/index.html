@@ -424,6 +424,10 @@
           <button class="btn" id="add-tag-btn">Добавить</button>
         </div>
       </div>
+
+      <div class="card" id="entry-actions" hidden>
+        <button class="btn btn-danger" id="delete-entry-btn" type="button">Удалить запись</button>
+      </div>
     </section>
 
     <!-- CALENDAR VIEW -->
@@ -630,13 +634,20 @@
     let settingsQuestionSetId = null;
     let saveTimer = null;
     let saveQueue = Promise.resolve(true);
+    let deletionInProgress = false;
 
-    function persistState() {
+    function storeLocalCopy() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
       } catch (error) {
         console.error("Не удалось сохранить локальную копию данных:", error);
+        return false;
       }
+    }
+
+    function persistState() {
+      storeLocalCopy();
 
       const snapshot = JSON.stringify(state);
       saveQueue = saveQueue.then(async () => {
@@ -712,6 +723,7 @@
 
     function scheduleSave(dateStr = selectedDate) {
       if (dateStr === selectedDate) {
+        updateEntryActions();
         setSaveStatus("Сохранение черновика...", true);
       }
       clearTimeout(saveTimer);
@@ -832,7 +844,76 @@
       freeNoteEl.value = entry ? entry.freeNote || "" : "";
 
       renderEditorTags();
+      updateEntryActions();
     }
+
+    function updateEntryActions() {
+      document.getElementById("entry-actions").hidden = !getEntry(selectedDate);
+    }
+
+    async function deleteSelectedEntry() {
+      if (deletionInProgress) return;
+      const entry = getEntry(selectedDate);
+      if (!entry) return;
+
+      const entryId = entry.id;
+      const entryDate = entry.date;
+      const confirmed = window.confirm(
+        `Удалить запись за ${formatDisplayDate(entryDate)}? ` +
+        "Ответы, заметка и метки этой записи будут удалены без возможности восстановления."
+      );
+      if (!confirmed) return;
+
+      deletionInProgress = true;
+      const main = document.querySelector("main");
+      const wasInert = main.inert;
+      main.inert = true;
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      setSaveStatus("Подготовка записи к удалению...", true);
+
+      let failureMessage =
+        "Не удалось удалить запись. Проверьте соединение с приложением и повторите попытку.";
+
+      try {
+        if (!(await persistState())) {
+          setSaveStatus(
+            "Не удалось сохранить изменения перед удалением. Запись оставлена без изменений.",
+            true
+          );
+          return;
+        }
+
+        const response = await fetch(`/api/entries/${encodeURIComponent(entryId)}`, {
+          method: "DELETE"
+        });
+        if (!response.ok) {
+          failureMessage = response.status === 404
+            ? "Запись не найдена в базе. Обновите страницу и повторите попытку."
+            : `Не удалось удалить запись (ошибка сервера ${response.status}). Запись сохранена.`;
+          throw new Error(`Ошибка удаления (${response.status})`);
+        }
+
+        state.entries = state.entries.filter(item => item.id !== entryId);
+        const localCopySaved = storeLocalCopy();
+        renderEditor();
+        setSaveStatus(
+          localCopySaved
+            ? "Запись удалена"
+            : "Запись удалена, но резервная копия браузера не обновилась",
+          !localCopySaved
+        );
+      } catch (error) {
+        console.error("Не удалось удалить запись:", error);
+        setSaveStatus(failureMessage, true);
+      } finally {
+        main.inert = wasInert;
+        deletionInProgress = false;
+      }
+    }
+
+    document.getElementById("delete-entry-btn")
+      .addEventListener("click", deleteSelectedEntry);
 
     document.getElementById("entry-question-set-select").addEventListener("change", event => {
       if (!state.subscription.isPro) return;

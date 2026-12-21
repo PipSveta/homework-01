@@ -1,0 +1,9 @@
+cd /d C:\Projects
+git config --global user.name "PipSveta"
+git config --global user.email "svetailusha2@gmail.com"
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/PipSveta/my-project.git
+git push -u origin main

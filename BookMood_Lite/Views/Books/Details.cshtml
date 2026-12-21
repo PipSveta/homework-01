@@ -1,0 +1,51 @@
+@model Book
+@{
+    ViewData["Title"] = Model.Title;
+}
+<section class="detail-page">
+    <a class="back-link" asp-action="Index">← Back to library</a>
+    <article class="detail-hero">
+        <div class="detail-cover"><span>BOOKMOOD</span><strong>@Model.Title</strong><small>@Model.Author</small></div>
+        <div class="detail-info">
+            <span class="status status-@Model.Status.ToString().ToLowerInvariant()">@Html.DisplayFor(model => model.Status)</span>
+            <h1>@Model.Title</h1>
+            <p class="detail-author">by @Model.Author</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Genre)) { <p>@Model.Genre</p> }
+            @if (Model.Rating.HasValue) { <p class="rating">★ @Model.Rating / 5</p> }
+            @if (!string.IsNullOrWhiteSpace(Model.MoodTags)) { <div class="tag-list">@foreach (var tag in Model.MoodTags.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)) { <span class="tag">@tag</span> }</div> }
+            <div class="detail-actions">
+                <a class="button button-outline" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete this book and all its notes?')"><button class="button button-danger" type="submit">Delete</button></form>
+            </div>
+        </div>
+    </article>
+
+    @if (TempData["Summary"] is string summary)
+    {
+        <div class="ai-result"><strong>Notes summary</strong><p>@summary</p></div>
+    }
+
+    <section class="notes-section">
+        <div class="section-title"><div><p class="eyebrow">THOUGHTS & QUOTES</p><h2>Notes <span class="count">@Model.Notes.Count</span></h2></div>
+            <form asp-action="Summarize" asp-route-id="@Model.Id" method="post"><button class="button button-accent" type="submit">✳ Summarize My Notes (AI)</button></form>
+        </div>
+        <form asp-action="AddNote" asp-route-id="@Model.Id" method="post" class="note-form">
+            <label for="content">Add a thought or quote</label>
+            <textarea id="content" name="content" maxlength="4000" rows="3" required placeholder="What would you like to remember?"></textarea>
+            <button class="button button-dark" type="submit">Add Note</button>
+        </form>
+        @if (Model.Notes.Count == 0)
+        {
+            <p class="muted notes-empty">No notes yet. Save a quote or thought while it's still fresh.</p>
+        }
+        else
+        {
+            <div class="notes-list">
+                @foreach (var note in Model.Notes.OrderByDescending(note => note.CreatedAt))
+                {
+                    <article class="note-card"><p>@note.Content</p><time datetime="@note.CreatedAt.ToString("O")">@note.CreatedAt.ToLocalTime().ToString("MMM d, yyyy · h:mm tt")</time></article>
+                }
+            </div>
+        }
+    </section>
+</section>

@@ -1,0 +1,84 @@
+@model IReadOnlyList<Book>
+@{
+    ViewData["Title"] = "Your library";
+    var statuses = Enum.GetValues<BookStatus>();
+}
+
+<section class="hero">
+    <div>
+        <p class="eyebrow">YOUR PERSONAL LIBRARY</p>
+        <h1>Every book has its moment.</h1>
+        <p class="muted">Keep your books, thoughts, and next good read together.</p>
+    </div>
+    <a class="button button-dark" asp-action="Create">＋ Add Book</a>
+</section>
+
+<section class="mood-panel">
+    <div class="mood-heading">
+        <span class="sparkle">✳</span>
+        <div>
+            <h2>Find Book by Mood</h2>
+            <p>Tell us what you feel like reading. We'll find a match from your wishlist.</p>
+        </div>
+    </div>
+    <form asp-action="Recommend" method="post" class="mood-form">
+        @Html.AntiForgeryToken()
+        <input type="text" name="mood" maxlength="500" required placeholder="e.g. Something gentle and hopeful for a quiet evening..." aria-label="Describe your mood" />
+        <button class="button button-accent" type="submit">Ask AI <span>↗</span></button>
+    </form>
+    @if (TempData["Recommendation"] is string recommendation)
+    {
+        <div class="ai-result"><strong>Your reading match</strong><p>@recommendation</p></div>
+    }
+</section>
+
+<section class="library-section">
+    <div class="section-title">
+        <div><p class="eyebrow">THE COLLECTION</p><h2>Your library <span class="count">@Model.Count</span></h2></div>
+        <form asp-action="Index" method="get" class="filters">
+            <label class="search-box"><span>⌕</span><input type="search" name="search" value="@ViewBag.Search" placeholder="Search title or author" /></label>
+            <select name="status" aria-label="Filter by reading status" onchange="this.form.submit()">
+                <option value="">All books</option>
+                @foreach (var item in statuses)
+                {
+                    <option value="@item" selected="@(ViewBag.Status is BookStatus selected && selected == item)">@Html.DisplayFor(_ => item)</option>
+                }
+            </select>
+            <button type="submit" class="button button-outline">Search</button>
+        </form>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <span>✦</span>
+            <h3>Your next favorite is waiting.</h3>
+            <p>Add a book to start your library, or change your filters.</p>
+            <a class="button button-dark" asp-action="Create">＋ Add your first book</a>
+        </div>
+    }
+    else
+    {
+        <div class="book-grid">
+        @foreach (var book in Model)
+        {
+            <article class="book-card">
+                <div class="book-cover"><span>BOOKMOOD</span><strong>@book.Title</strong><small>@book.Author</small></div>
+                <div class="book-card-body">
+                    <div class="book-meta"><span class="status status-@book.Status.ToString().ToLowerInvariant()">@Html.DisplayFor(_ => book.Status)</span>
+                        @if (book.Rating.HasValue) { <span class="rating">★ @book.Rating</span> }
+                    </div>
+                    <h3>@book.Title</h3>
+                    <p class="muted">by @book.Author</p>
+                    @if (!string.IsNullOrWhiteSpace(book.Genre)) { <p class="genre">@book.Genre</p> }
+                    @if (!string.IsNullOrWhiteSpace(book.MoodTags))
+                    {
+                        <div class="tag-list">@foreach (var tag in book.MoodTags.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(3)) { <span class="tag">@tag</span> }</div>
+                    }
+                    <a class="text-link" asp-action="Details" asp-route-id="@book.Id">Open book <span>→</span></a>
+                </div>
+            </article>
+        }
+        </div>
+    }
+</section>

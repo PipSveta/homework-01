@@ -1,0 +1,111 @@
+BOOKMOOD LITE — ОПИСАНИЕ БАЗЫ ДАННЫХ
+
+Тип базы данных
+---------------
+Приложение использует SQLite через Entity Framework Core 9.
+Отдельный сервер базы данных не требуется.
+
+Файл базы данных
+----------------
+Имя: bookmood-lite.db
+Путь в текущем проекте:
+C:\ai-for-developers-08-12-2026-master\Classwork\BookMood_Lite\bookmood-lite.db
+
+Путь задаётся в appsettings.json строкой:
+Data Source=bookmood-lite.db
+Это относительный путь от рабочей папки приложения (в Visual Studio —
+обычно от папки проекта BookMood_Lite).
+
+При первом запуске Program.cs вызывает EnsureCreatedAsync().
+Если файла базы ещё нет, SQLite создаёт базу и таблицы автоматически.
+Миграции EF Core в текущем проекте не настроены: EnsureCreated не
+обновляет схему уже существующей базы при изменении моделей.
+
+Таблица Books — книги
+---------------------
+Id        INTEGER  Первичный ключ, создаётся автоматически.
+Title     TEXT     Название, обязательно, до 200 символов.
+Author    TEXT     Автор, обязательно, до 160 символов.
+Genre     TEXT     Жанр, необязательно, до 100 символов.
+MoodTags  TEXT     Теги настроения через запятую, необязательно,
+                   до 250 символов.
+Status    INTEGER  Статус чтения: WantToRead, Reading или Finished.
+Rating    INTEGER  Оценка от 1 до 5, необязательно.
+CreatedAt TEXT     Дата и время добавления (UTC).
+
+Таблица BookNotes — заметки и цитаты
+------------------------------------
+Id        INTEGER  Первичный ключ, создаётся автоматически.
+BookId    INTEGER  Внешний ключ на Books.Id, обязателен.
+Content   TEXT     Текст заметки, обязательно, до 4000 символов.
+CreatedAt TEXT     Дата и время создания (UTC).
+
+Связь таблиц
+
+
+
+Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (25ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (134ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+
+      IF EXISTS
+          (SELECT *
+           FROM [sys].[objects] o
+           WHERE [o].[type] = 'U'
+           AND [o].[is_ms_shipped] = 0
+           AND NOT EXISTS (SELECT *
+               FROM [sys].[extended_properties] AS [ep]
+               WHERE [ep].[major_id] = [o].[object_id]
+                   AND [ep].[minor_id] = 0
+                   AND [ep].[class] = 1
+                   AND [ep].[name] = N'microsoft_database_tools_support'
+          )
+      )
+      SELECT 1 ELSE SELECT 0
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: https://localhost:7000
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5228
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\ai-for-developers-08-12-2026-master\Classwork\BookMood
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [b].[Id], [b].[Author], [b].[CreatedAt], [b].[Genre], [b].[MoodTags], [b].[Rating], [b].[Status], [b].[Title]
+      FROM [Books] AS [b]
+      ORDER BY [b].[CreatedAt] DESC
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+------------
+Одна книга может иметь несколько заметок (Books 1:N BookNotes).
+При удалении книги все её заметки удаляются каскадно.
+Для BookNotes.BookId создаётся индекс.
+
+Примечание
+----------
+Хотя иногда SQLite-файл называют *.sqlite3, у этой программы фактическое
+расширение — .db. Файлы bookmood-lite.db-shm и bookmood-lite.db-wal могут
+временно появляться рядом с базой во время работы SQLite. Не удаляйте их,
+пока приложение запущено.

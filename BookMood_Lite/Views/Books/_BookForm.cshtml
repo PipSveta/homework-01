@@ -1,0 +1,13 @@
+@model Book
+<div asp-validation-summary="ModelOnly" class="validation"></div>
+<input asp-for="Id" type="hidden" />
+<div class="field"><label asp-for="Title"></label><input asp-for="Title" placeholder="e.g. The Midnight Library" /><span asp-validation-for="Title" class="validation"></span></div>
+<div class="field"><label asp-for="Author"></label><input asp-for="Author" placeholder="Author name" /><span asp-validation-for="Author" class="validation"></span></div>
+<div class="form-row">
+    <div class="field"><label asp-for="Genre"></label><input asp-for="Genre" placeholder="e.g. Fiction, Psychology" /></div>
+    <div class="field"><label asp-for="MoodTags"></label><input asp-for="MoodTags" placeholder="calm, inspiring, dark" /><span class="field-hint">Separate tags with commas</span></div>
+</div>
+<div class="form-row">
+    <div class="field"><label asp-for="Status"></label><select asp-for="Status" asp-items="Html.GetEnumSelectList<BookStatus>()"></select></div>
+    <div class="field"><label asp-for="Rating"></label><select asp-for="Rating"><option value="">Not rated</option>@for (var score = 1; score <= 5; score++) { <option value="@score">@score / 5</option> }</select><span asp-validation-for="Rating" class="validation"></span></div>
+</div>
